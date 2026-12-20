@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Picks prototype</title>
+<meta name="claude:search" content="A clickable phone prototype of Campus Picks, a concept food-ordering feature for college students. Students rate orders in four taps, earn reward credit, browse restaurants labelled by verified student ratings, and ask an AI assistant where to order. A restaurant partner view shows scores, coaching tips and sponsored placement.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EEE8,#16181F);--ink:light-dark(#282C3F,#ECEDF1);--mut:light-dark(#5E6272,#A9ACB8);--or:#FC8019;--ord:#B8480A;--tint:#FFE9D9;--line:#EADFD3;--card:#FFFFFF;--app:#FBF8F4;--dk:#282C3F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk','DM Sans',sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:48px 48px 56px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:start}
+.guide h1{font-size:44px;margin:6px 0 10px}
+.guide .k{color:var(--ord);font-weight:700}
+.guide p{margin:0 0 12px;color:var(--mut);max-width:62ch}
+.steps{display:grid;gap:10px;margin:18px 0}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:light-dark(#fff,#232633);color:var(--ink);border:2px solid transparent;border-radius:14px;padding:12px 14px;min-height:64px}
+.step.on{border-color:var(--or)}
+.step b{display:block}
+.step span{color:var(--mut);font-size:15px}
+.num{width:40px;height:40px;border-radius:20px;background:var(--or);color:var(--dk);display:grid;place-items:center;font-weight:700;font-family:'Space Grotesk',sans-serif}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.facts div{background:var(--dk);color:#FBF8F4;border-radius:12px;padding:12px}
+.facts b{display:block;font:700 26px 'Space Grotesk',sans-serif;color:var(--or)}
+.facts span{font-size:14px;color:#D4D6DE}
+.fine{font-size:14px;color:var(--mut);margin-top:14px}
+.camp{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.camp button{border:2px solid var(--or);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+.camp button.on{background:var(--or);color:var(--dk)}
+.ai-st{font-size:14px;margin-top:6px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:24px;padding:32px 24px 40px}.guide h1{font-size:34px}.phone{margin:0 auto}}
+</style>
+<div class="wrap">
+<section class="guide">
+<p class="k">Swiggy Food for Thought 2.0 · concept prototype</p>
+<h1>Campus Picks</h1>
+<p>Verified students rate every order in four taps, earn Student Rewards credit, and an AI layer turns those ratings into campus labels and a straight answer to “where should I order?”.</p>
+<div class="camp" role="group" aria-label="Campus"><button id="c-SPJIMR" class="on">SPJIMR</button><button id="c-SPIT">SPIT</button></div>
+<p class="fine" style="margin-top:4px">Switch campus: labels, Campus Picks and ranking change, because priorities differ (survey: oil 74% vs 34%, masala 49% vs 62%).</p>
+<div class="steps" id="steps"></div>
+<div class="facts"><div><b>92%</b><span>name oil or protein a top complaint</span></div><div><b>69%</b><span>say ratings don’t show oil or protein</span></div><div><b>90%</b><span>would rate for credits</span></div></div>
+<p class="ai-st" id="aist">AI assistant: connecting…</p>
+<p class="fine">Demo data: restaurants, dishes, ratings and comments are fictional. Campus weights come from our survey of 124 students (Dec 2026). Not a Swiggy product.</p>
+</section>
+
+<style>
+.phone{width:390px;max-width:100%;height:800px;border:12px solid #1D2030;border-radius:48px;background:var(--app);color:#282C3F;position:relative;overflow:hidden;box-shadow:0 20px 60px rgb(0 0 0/.18);color-scheme:light}
+.scr{position:absolute;inset:0 0 70px 0;overflow-y:auto;scrollbar-width:none;padding:22px 20px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.dlv .pill{white-space:nowrap;flex:none}.dlv b{font-size:15px}
+.dlv{background:#FFF1E6;border:1px solid #F3DCC8;border-radius:16px;padding:10px 12px 10px 14px;box-shadow:0 2px 8px rgb(184 72 10/.08)}
+.top small{display:block;color:#6A6D7C;font-size:13px}
+.top b{font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:#F1E9E1;color:#4F5364;border:0;min-height:32px}
+.pill.on{background:var(--or);color:#282C3F}
+.pill.lab{background:var(--tint);color:var(--ord)}
+.pill.sp{background:#E6E7EC;color:#4F5364}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.h2{font:700 20px 'Space Grotesk',sans-serif;margin:16px 0 8px}
+.sub{font-size:13px;color:#6A6D7C;margin:-4px 0 10px}
+.rc{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;color:#282C3F}
+.thumb{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;font:700 22px 'Space Grotesk',sans-serif;color:#fff}
+.rc h3{font-size:16px}
+.rc .meta{font-size:13px;color:#6A6D7C}
+.badge{display:inline-block;background:var(--or);color:#282C3F;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-right:4px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:70px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
+.tabs button{border:0;background:none;color:#6A6D7C;font-size:12px;font-weight:700;display:grid;place-items:center;gap:2px;padding-top:8px}
+.tabs button.on{color:var(--ord)}
+.tabs svg{width:22px;height:22px}
+.btn{border:0;border-radius:12px;background:var(--or);color:#282C3F;font-weight:700;padding:12px 16px;min-height:44px;width:100%}
+.btn.ghost{background:#F1E9E1;color:#282C3F}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.bar{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.tr{height:12px;background:#F1E9E1;border-radius:6px;overflow:hidden}
+.tr i{display:block;height:100%;background:var(--or);border-radius:6px}
+.tr i.lo{background:#D9C2AE}
+.say{background:#FFF3EA;border-radius:12px;padding:10px 12px;font-size:14px}
+.say small{display:block;color:#6A6D7C;font-size:12px;margin-top:4px}
+.dish{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #F1E9E1;font-size:14px}
+.dish b{display:block}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:#282C3F;color:#FBF8F4;border-radius:14px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.msg{max-width:86%;padding:10px 12px;border-radius:16px;margin:8px 0;font-size:14px}
+.me{margin-left:auto;background:var(--tint)}
+.ai{background:#fff;border:1px solid var(--line)}
+.pick{width:100%;text-align:left;border:1px solid var(--line);background:#FBF8F4;border-radius:12px;padding:10px;margin-top:8px;color:#282C3F;font-size:14px}
+.ask{display:flex;gap:8px;position:sticky;bottom:0;background:var(--app);padding-top:8px}
+.ask input{flex:1;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;background:#fff;color:#282C3F}
+.ask button{width:auto}
+.tapg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.tapg button{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:44px;font-weight:700;color:#282C3F}
+.tapg button.on{border-color:var(--or);background:var(--tint)}
+.prog{height:14px;background:#F1E9E1;border-radius:7px;overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;background:var(--or);transition:width .4s}
+.flag{background:#FFF0D6;border-left:6px solid var(--or);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
+.tgl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sw{width:52px;height:30px;border-radius:15px;border:0;background:#D9DAE0;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff;transition:.2s}
+.sw.on{background:var(--or)}.sw.on::after{left:25px}
+.typing{color:#6A6D7C;font-size:13px}
+.mt{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:2px 4px;min-height:44px;font-size:11px;font-weight:700;color:#282C3F;flex:none}
+.mt i{width:42px;height:24px;border-radius:12px;background:#C9CBD3;position:relative;display:block}
+.mt i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:#fff;transition:.2s}
+.mt.on i{background:var(--or)}.mt.on i::after{left:21px}
+.srch{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;color:#6A6D7C;min-height:46px;margin-bottom:14px}
+.ban{background:#282C3F;color:#FBF8F4;border-radius:18px;padding:16px;margin-bottom:14px}
+.ban b{display:block;font:700 19px 'Space Grotesk',sans-serif;color:var(--or)}
+.ban p{margin:6px 0 12px;font-size:14px;color:#D4D6DE}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 16px}
+.cats button{border:0;background:none;display:grid;justify-items:center;gap:4px;font-size:12px;color:#282C3F;padding:0}
+.cats span{width:58px;height:58px;border-radius:29px;display:grid;place-items:center;color:#fff;font:700 16px 'Space Grotesk',sans-serif}
+.hero{margin:-22px -20px 0;background:linear-gradient(180deg,#FC8019,#F26B0C);padding:16px 16px 20px;color:#fff;position:relative}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wm{font:800 22px 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:#fff;margin:0}
+.hbar .r{display:flex;align-items:center;gap:8px}
+.mt.w{color:#fff}.mt.w i{background:rgb(255 255 255/.4)}.mt.w.on i{background:#282C3F}
+.acct{width:30px;height:30px;border-radius:15px;background:#282C3F;border:2px solid #fff;display:grid;place-items:center;flex:none}
+.acct svg{width:16px;height:16px}
+.hero h2{font:700 21px/1.22 'Space Grotesk',sans-serif;text-align:center;margin:16px 6px 14px;color:#fff}
+.hin{display:flex;flex-direction:column;gap:8px}
+.hin button{display:flex;align-items:center;gap:8px;background:#fff;border:0;border-radius:12px;min-height:44px;padding:0 12px;font-size:13px;color:#282C3F;text-align:left;box-shadow:0 2px 6px rgb(0 0 0/.08)}
+.hin button span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hin svg{width:16px;height:16px;flex:none}
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.svc button{background:#fff;border:0;border-radius:16px;padding:10px 9px 9px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:132px;position:relative;box-shadow:0 4px 12px rgb(0 0 0/.12);color:#282C3F}
+.svc b{font:800 12px/1.15 'Space Grotesk',sans-serif;text-transform:uppercase;color:#3D4152}
+.svc small{font-size:9px;font-weight:700;color:#7E808C;text-transform:uppercase;line-height:1.2}
+.svc em{font-style:normal;font-size:9px;font-weight:800;color:#E8590C;background:#FFE9D9;border-radius:4px;padding:2px 4px;align-self:flex-start;margin-top:3px}
+.svc .ill{position:absolute;right:6px;bottom:6px;font-size:34px;line-height:1}
+.svc .go{position:absolute;left:9px;bottom:9px;width:22px;height:22px;border-radius:11px;background:#FC8019;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.sban{margin:16px 0 6px;background:#282C3F;color:#FBF8F4;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px}
+.sban div{flex:1}.sban b{display:block;font:700 16px 'Space Grotesk',sans-serif;color:var(--or)}
+.sban p{margin:3px 0 0;font-size:12px;color:#D4D6DE}
+.sban .btn{width:auto;padding:10px 14px;min-height:44px;font-size:13px;flex:none}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.sec h3{margin:0;font:700 15px 'Space Grotesk',sans-serif;color:#282C3F}
+.arw{display:flex;gap:6px}.arw i{width:24px;height:24px;border-radius:12px;background:#E9E9EC;display:grid;place-items:center;font-style:normal;font-size:12px;color:#3D4152}
+.hs{display:grid;grid-auto-flow:column;gap:10px 12px;overflow-x:auto;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.hs.two{grid-template-rows:auto auto}
+.fc{border:0;background:none;display:grid;justify-items:center;gap:6px;width:72px;padding:0;font-size:12px;color:#3D4152}
+.fc span{width:64px;height:64px;border-radius:32px;background:radial-gradient(circle at 50% 45%,#FFF6EC 0 55%,#6B4A33 56% 100%);display:grid;place-items:center;font-size:30px;box-shadow:0 2px 5px rgb(0 0 0/.15)}
+.gc{border:0;background:none;display:grid;justify-items:center;gap:6px;width:78px;padding:0;font-size:11px;font-weight:700;color:#3D4152;text-align:center;line-height:1.2}
+.gc span{width:78px;height:86px;border-radius:12px;background:#F3F3F5;display:grid;place-items:center;font-size:36px}
+.dc{border:0;background:#fff;border-radius:14px;width:220px;padding:0;overflow:hidden;text-align:left;box-shadow:0 2px 10px rgb(0 0 0/.1);color:#282C3F}
+.dc .im{height:104px;position:relative;display:flex;align-items:flex-end;padding:8px 10px;box-sizing:border-box;color:#fff}
+.dc .im b{font:700 15px 'Space Grotesk',sans-serif;text-shadow:0 1px 3px rgb(0 0 0/.4)}
+.dc .im em{position:absolute;right:8px;bottom:8px;font-style:normal;font-size:11px;font-weight:700;background:#1BA672;border-radius:6px;padding:2px 6px}
+.dc .ii{padding:8px 10px 10px;display:grid;gap:3px;font-size:11px;color:#6A6D7C}
+.dc .ii div{display:flex;justify-content:space-between;gap:6px}
+.dc .of{background:#1BA672;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700}
+.dc .bk{background:#E1F7EE;color:#1B7A54;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700}
+.sh{padding:14px 16px 16px;margin-bottom:14px;border-radius:0 0 22px 22px}
+.sh .ttl{flex:1;min-width:0}.sh .ttl b{display:block;font:700 22px/1.15 'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh .ttl small{display:block;font-size:12px;color:#FFE3CC}
+.bk{width:34px;height:34px;border-radius:17px;border:0;background:rgb(255 255 255/.22);color:#fff;font-weight:700;font-size:16px;flex:none;min-height:34px}
+.cp{font-size:11px;font-weight:800;background:#282C3F;color:#FC8019;border-radius:999px;padding:3px 8px;letter-spacing:.03em}
+.hero.st{border-radius:0 0 26px 26px}
+.hero.st h2{margin:14px 6px 4px}
+.hero .hs2{text-align:center;font-size:12px;color:#FFE3CC;margin:0 0 12px}
+.svc .cnt{font:800 18px 'Space Grotesk',sans-serif;color:#B8480A;margin-top:2px}
+.pc{border:0;background:#fff;border-radius:14px;width:236px;padding:0;overflow:hidden;text-align:left;box-shadow:0 2px 10px rgb(0 0 0/.1);color:#282C3F}
+.pc .im{height:92px;position:relative;display:flex;align-items:flex-end;padding:8px 10px;color:#fff}
+.pc .im b{font:700 16px 'Space Grotesk',sans-serif;text-shadow:0 1px 3px rgb(0 0 0/.4)}
+.pc .im .badge{position:absolute;left:8px;top:8px}
+.pc .im em{position:absolute;right:8px;top:8px;font-style:normal;font-size:11px;font-weight:700;background:#1BA672;border-radius:6px;padding:2px 6px}
+.pc .ii{padding:8px 10px 10px;font-size:12px;color:#6A6D7C;display:grid;gap:5px}
+.lc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.lc button{border:0;background:none;display:grid;justify-items:center;gap:5px;font-size:11px;font-weight:700;color:#3D4152;padding:0;text-align:center;line-height:1.15}
+.lc span{width:58px;height:58px;border-radius:29px;background:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 2px 6px rgb(0 0 0/.12);border:3px solid #fff}
+.lc button.on span{border-color:#FC8019;background:#FFE9D9}
+.rc{border:0;box-shadow:0 2px 10px rgb(0 0 0/.08)}
+.box{border:0;box-shadow:0 2px 10px rgb(0 0 0/.07)}
+.splash{position:absolute;inset:0;background:var(--or);display:grid;place-items:center;text-align:center;color:#282C3F;animation:spl 1.1s ease forwards;pointer-events:none;z-index:5}
+.splash b{display:block;font:700 26px 'Space Grotesk',sans-serif}
+@keyframes spl{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}
+</style>
+<div class="phone" id="phone">
+<div class="scr" id="scr"></div>
+<div class="toast" id="toast" role="status"></div>
+<nav class="tabs" id="tabs"></nav>
+</div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- survey-based campus weights (team survey, n = 124) ---------- */
+const CAMPUS = {
+  SPJIMR: {name:'SPJIMR', w:{oil:74, protein:60, taste:49, value:23}, note:'Oil is the top complaint here (74%)'},
+  SPIT:   {name:'SPIT',   w:{oil:34, protein:56, taste:62, value:78}, note:'Masala (62%) and budget (78% spend under ₹500/week) lead here'}
+};
+const MIN = 12; // ratings needed before labels show (set in pilot)
+
+/* ---------- fictional demo restaurants ---------- */
+// p = share of [good, ok, bad] taps for oil(light), protein(high), value(great), taste(mild); n per campus
+const R = [
+  {id:'pp', name:'Protein Pantry', cui:'Bowls · Grills', col:'#2F7A5B', price:220, eta:24, late:false,
+   dishes:[['Grilled chicken rice bowl',229,38,0],['Paneer tikka bowl',209,27,1],['Egg white wrap',149,21,0]],
+   p:{oil:[.72,.22,.06],protein:[.78,.18,.04],value:[.35,.45,.2],taste:[.62,.32,.06]}, n:{SPJIMR:46,SPIT:14},
+   c:['Not greasy at all, filling after gym','Portion of chicken is solid, bit pricey','Light and clean, good for exam days']},
+  {id:'tt', name:'Tawa & Tandoor', cui:'North Indian', col:'#A8551B', price:180, eta:30, late:true,
+   dishes:[['Tandoori chicken half',239,34,0],['Dal makhani + roti',159,14,1],['Paneer butter masala',199,16,1]],
+   p:{oil:[.2,.4,.4],protein:[.55,.35,.1],value:[.55,.35,.1],taste:[.18,.42,.4]}, n:{SPJIMR:38,SPIT:22},
+   c:['Gravies swim in oil','Tandoori items are the safe pick','Too much masala for daily eating']},
+  {id:'dc', name:'Andheri Dosa Co.', cui:'South Indian', col:'#C98A1B', price:120, eta:20, late:false,
+   dishes:[['Ragi dosa + sambar',109,9,1],['Paneer dosa',139,15,1],['Idli plate',89,7,1]],
+   p:{oil:[.58,.32,.1],protein:[.2,.45,.35],value:[.82,.15,.03],taste:[.7,.25,.05]}, n:{SPJIMR:29,SPIT:41},
+   c:['Cheap and light, but low protein','Best value near campus','Mild, easy on the stomach']},
+  {id:'bt', name:'Bowl Theory', cui:'Asian bowls', col:'#3A5A98', price:200, eta:27, late:true,
+   dishes:[['Tofu teriyaki bowl',219,22,1],['Chicken khao suey',239,29,0],['Veg hakka noodles',169,8,1]],
+   p:{oil:[.55,.33,.12],protein:[.62,.3,.08],value:[.45,.4,.15],taste:[.48,.4,.12]}, n:{SPJIMR:33,SPIT:11},
+   c:['Teriyaki bowl is my go-to','Noodles are oily, bowls are fine','Open late, saves the night']},
+  {id:'mr', name:'Midnight Rolls', cui:'Rolls · Wraps', col:'#7B3F8C', price:130, eta:22, late:true,
+   dishes:[['Double egg roll',99,16,0],['Chicken tikka roll',139,24,0],['Paneer kathi roll',129,15,1]],
+   p:{oil:[.25,.45,.3],protein:[.6,.32,.08],value:[.7,.25,.05],taste:[.3,.45,.25]}, n:{SPJIMR:41,SPIT:36},
+   c:['Double egg roll after 1 am is undefeated','A bit oily but worth it','Good protein for the price']},
+  {id:'gl', name:'Green Leaf Salads', cui:'Salads · Sandwiches', col:'#4E8B2E', price:240, eta:25, late:false,
+   dishes:[['Chicken caesar salad',259,30,0],['Chickpea quinoa salad',229,17,1],['Grilled paneer sandwich',179,19,1]],
+   p:{oil:[.85,.12,.03],protein:[.5,.38,.12],value:[.2,.45,.35],taste:[.8,.17,.03]}, n:{SPJIMR:18,SPIT:6},
+   c:['Lightest food around','Expensive for students','Great but small portions']},
+  {id:'bb', name:'Biryani Bros', cui:'Biryani', col:'#8C2F2F', price:210, eta:35, late:true,
+   dishes:[['Chicken dum biryani',249,12,0],['Egg biryani',189,11,0],['Veg biryani',169,6,1]],
+   p:{oil:[.12,.38,.5],protein:[.72,.22,.06],value:[.5,.4,.1],taste:[.2,.4,.4]}, n:{SPJIMR:52,SPIT:30},
+   c:['Feels high protein, very heavy though','Oily but the chicken portion is big','Spicy, not for every day']},
+  {id:'ct', name:'Chai & Toast Café', cui:'Café · Breakfast', col:'#6B5B4B', price:110, eta:18, late:false,
+   dishes:[['Masala omelette toast',99,14,0],['Peanut butter toast',89,10,1],['Cold coffee',99,6,1]],
+   p:{oil:[.5,.35,.15],protein:[.3,.45,.25],value:[.75,.2,.05],taste:[.6,.3,.1]}, n:{SPJIMR:9,SPIT:8},
+   c:['Good for skipped breakfast','Cheap and quick']}
+];
+// declared protein of hero dish = dishes[0][2]; seed counts
+const ATT = ['oil','protein','value','taste'];
+// taps run bad → good, left to right; counts are stored [good, ok, bad]
+const TAPS = {oil:['Heavy','OK','Light'], protein:['Low','OK','High'], value:['Poor','Fair','Great'], taste:['Spicy','OK','Mild']};
+const LABEL = {oil:'Light oil', protein:'High protein', value:'Good value', taste:'Not too spicy'};
+for (const r of R) {
+  r.cnt = {};
+  for (const c of Object.keys(CAMPUS)) {
+    r.cnt[c] = {n:r.n[c]};
+    for (const a of ATT) r.cnt[c][a] = r.p[a].map(x => Math.round(x * r.n[c]));
+  }
+}
+const score = (r, c, a) => { const t = r.cnt[c][a]; const s = t[0]+t[1]+t[2]; return s ? (t[0] + .5*t[1]) / s : 0; };
+const labels = (r, c) => r.cnt[c].n < MIN ? [] : ATT.filter(a => score(r,c,a) >= .7).map(a => LABEL[a]);
+const wscore = (r, c) => { const w = CAMPUS[c].w, tot = w.oil+w.protein+w.taste+w.value; return ATT.reduce((s,a) => s + w[a]*score(r,c,a), 0) / tot; };
+const declared = r => r.dishes[0][2];
+const mismatch = (r, c) => labels(r,c).includes('High protein') && declared(r) < 15;
+
+/* ---------- state ---------- */
+const S = {campus:'SPJIMR', scr:'main', rest:null, filt:new Set(), done:2, credits:0, hist:[], order:'bt', rated:new Set(), sponsored:new Set(['tt']), chat:[], partner:'pp', tap:{}, busy:false, sum:{}, tips:{}};
+let sample = null;
+
+const picks = () => R.filter(r => r.cnt[S.campus].n >= MIN).sort((a,b) => wscore(b,S.campus)-wscore(a,S.campus)).slice(0,3).map(r => r.id);
+
+/* ---------- rendering ---------- */
+const scr = $('scr');
+const icons = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  ask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  orders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  rewards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8 14l-2 7 6-3 6 3-2-7"/></svg>'
+};
+const regIcons = {
+  dine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  acct:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'};
+function tabs() {
+  if (S.scr==='main') { $('tabs').innerHTML = [['home','Home',icons.home,1],['dine','Dineout',regIcons.dine],['search','Search',regIcons.search],['acct','Account',regIcons.acct]].map(([k,l,ic,on])=>`<button ${on?'class="on"':'data-reg="1"'} aria-label="${l}">${ic}${l}</button>`).join(''); return; }
+  const t = [['home','Home'],['ask','Ask'],['orders','Rate'],['rewards','Rewards']];
+  $('tabs').innerHTML = t.map(([k,l]) => `<button data-tab="${k}" class="${S.scr===k||(k==='home'&&S.scr==='rest')||(k==='orders'&&S.scr==='rate')?'on':''}" aria-label="${l}">${icons[k]}${l}</button>`).join('');
+}
+function card(r) {
+  const lb = labels(r, S.campus), pk = picks().includes(r.id), sp = S.sponsored.has(r.id) && lb.length;
+  return `<button class="rc" data-rest="${r.id}">
+    <div class="thumb" style="background:${r.col}">${r.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+    <div><h3>${r.name}</h3><div class="meta">${r.cui} · ₹${r.price} for one · ${r.eta} min${r.late?' · open late':''}</div>
+    <div style="margin-top:6px">${sp?'<span class="pill sp" style="min-height:0;padding:2px 8px;font-size:12px">Sponsored</span> ':''}${pk?'<span class="badge">Campus Pick</span>':''}${lb.map(l=>`<span class="pill lab" style="min-height:0;padding:2px 8px;font-size:12px;margin:2px 2px 0 0">${l}</span>`).join('')}</div>
+    <div class="meta" style="margin-top:4px">${r.cnt[S.campus].n} verified ${S.campus} ratings${r.cnt[S.campus].n<MIN?' · labels after '+MIN:''}</div></div></button>`;
+}
+function regCard(r) {
+  return `<button class="rc" data-regrest="${r.id}"><div class="thumb" style="background:${r.col}">${r.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+    <div><h3>${r.name}</h3><div class="meta">${r.cui}</div><div class="meta">₹${r.price} for one · ${r.eta} min${r.late?' · open late':''}</div></div></button>`;
+}
+function main() {
+  const pin = '<svg viewBox="0 0 24 24" fill="#FC8019"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
+  const mag = '<svg viewBox="0 0 24 24" fill="none" stroke="#6A6D7C" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+  const foods = [['North Indian','🍛'],['Burgers','🍔'],['Biryani','🍚'],['Pizzas','🍕'],['Cakes','🍰'],['Desserts','🍨'],['Dosa','🥞'],['Salad','🥗'],['Noodles','🍜'],['Pasta','🍝'],['Idli','🍙'],['Khichdi','🥘']];
+  const groc = [['Fresh Vegetables','🥦'],['Fresh Fruits','🍎'],['Dairy, Bread and Eggs','🥛'],['Rice, Atta and Dals','🌾'],['Masalas and Dry Fruits','🌶️'],['Oils and Ghee','🫙']];
+  const offers = ['Flat 20% off on pre-booking','Flat 10% off on walk-in','Flat 15% off on pre-booking'];
+  scr.innerHTML = `<div class="hero">
+    <div class="hbar"><p class="wm">Swiggy</p><div class="r"><button class="mt w" data-mode="on" aria-label="Turn on student mode"><i></i>Student mode</button><span class="acct" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7Z"/></svg></span></div></div>
+    <h2>Order food &amp; groceries. Discover best restaurants. Swiggy it!</h2>
+    <div class="hin"><button data-reg="1">${pin}<span>Andheri West, Mumbai</span>▾</button><button data-reg="1">${mag}<span style="color:#6A6D7C">Search for restaurant, item or more</span></button></div>
+    <div class="svc">
+      <button data-reg="1"><b>Food delivery</b><small>From restaurants</small><em>Upto 60% off</em><span class="ill">🍱</span><span class="go">→</span></button>
+      <button data-reg="1"><b>Instamart</b><small>Instant grocery</small><em>Upto 60% off</em><span class="ill">🧺</span><span class="go">→</span></button>
+      <button data-reg="1"><b>Dineout</b><small>Eat out &amp; save more</small><em>Upto 50% off</em><span class="ill">🍽️</span><span class="go">→</span></button>
+    </div></div>
+  <div class="sban"><div><b>New: Student mode</b><p>Verified students rate oil, protein, value and taste. See what your campus recommends.</p></div><button class="btn" data-mode="on">Turn on</button></div>
+  <div class="sec"><h3>Harsh, what’s on your mind?</h3><div class="arw" aria-hidden="true"><i>←</i><i>→</i></div></div>
+  <div class="hs two">${foods.slice(0,6).flatMap((f,i)=>[f,foods[i+6]]).map(([n,e])=>`<button class="fc" data-reg="1"><span>${e}</span>${n}</button>`).join('')}</div>
+  <div class="sec"><h3>Shop groceries on Instamart</h3><div class="arw" aria-hidden="true"><i>←</i><i>→</i></div></div>
+  <div class="hs">${groc.map(([n,e])=>`<button class="gc" data-reg="1"><span>${e}</span>${n}</button>`).join('')}</div>
+  <div class="sec"><h3>Best restaurants on Dineout</h3><div class="arw" aria-hidden="true"><i>←</i><i>→</i></div></div>
+  <div class="hs">${R.slice(0,6).map((r,i)=>`<button class="dc" data-regrest="${r.id}"><div class="im" style="background:linear-gradient(180deg,${r.col}99,${r.col})"><b>${r.name}</b><em>★ ${(4+((i*3)%9)/10).toFixed(1)}</em></div><div class="ii"><div><span>${r.cui}</span><span>₹${r.price*2} for two</span></div><div><span>Andheri West</span><span>${(0.4+i*0.3).toFixed(1)} km</span></div><span class="of">${offers[i%3]}</span><span class="bk">Up to 10% off with bank offers</span></div></button>`).join('')}</div>
+  <p style="margin:16px 0 0;text-align:center;font-size:12px;color:#6A6D7C">Concept demo · restaurants are fictional</p>`;
+}
+function sh(title, sub, back) {
+  return `<div class="hero sh"><div class="hbar">${back?`<button class="bk" data-go="${back}" aria-label="Back">←</button>`:'<span></span>'}<div class="r"><span class="cp">${S.campus}</span><button class="mt w on" data-mode="off" aria-label="Turn off student mode"><i></i>Student mode</button></div></div><div class="ttl" style="margin-top:6px"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
+}
+function pickCard(r, i) {
+  const lb = labels(r, S.campus);
+  return `<button class="pc" data-rest="${r.id}"><div class="im" style="background:linear-gradient(180deg,${r.col}88,${r.col})"><span class="badge">#${i+1} Campus Pick</span><em>${r.cnt[S.campus].n} ratings</em><b>${r.name}</b></div><div class="ii"><span>${r.cui} · ₹${r.price} for one · ${r.eta} min</span><div>${lb.map(l=>`<span class="pill lab" style="min-height:0;padding:2px 8px;font-size:11px;margin:0 4px 4px 0">${l}</span>`).join('')}</div></div></button>`;
+}
+function home() {
+  const F = [...S.filt];
+  let list = R.filter(r => F.every(f => labels(r,S.campus).includes(f)));
+  list.sort((a,b) => (S.sponsored.has(b.id)&&labels(b,S.campus).length) - (S.sponsored.has(a.id)&&labels(a,S.campus).length) || wscore(b,S.campus)-wscore(a,S.campus));
+  const pk = picks().map(id => R.find(r => r.id===id));
+  const pin = '<svg viewBox="0 0 24 24" fill="#FC8019"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
+  const em = {'Light oil':'🫒','High protein':'💪','Good value':'💰','Not too spicy':'🌶️'};
+  scr.innerHTML = `<div class="hero st">
+    <div class="hbar"><p class="wm">Swiggy <span class="cp" style="vertical-align:middle">STUDENT</span></p><div class="r"><button class="mt w on" data-mode="off" aria-label="Turn off student mode"><i></i>Student mode</button><span class="acct" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7Z"/></svg></span></div></div>
+    <h2>Campus Picks for ${S.campus}</h2><p class="hs2">${CAMPUS[S.campus].note}</p>
+    <div class="hin"><button data-reg="1">${pin}<span>${S.campus} campus, Andheri</span>▾</button><button data-go="ask">✨<span style="color:#6A6D7C">Ask: “high protein under ₹200, not oily”</span></button></div>
+    <div class="svc">
+      <button data-go="ask"><b>Ask AI</b><small>Where should I order?</small><em>Verified data</em><span class="ill">💬</span><span class="go">→</span></button>
+      <button data-go="orders"><b>Rate &amp; earn</b><small>4 taps per order</small><em>₹50 per 3</em><span class="ill">⭐</span><span class="go">→</span></button>
+      <button data-go="rewards"><b>Rewards</b><small>This cycle</small><span class="cnt">${S.done} of 3</span><span class="ill">🎁</span><span class="go">→</span></button>
+    </div></div>
+  <div class="sec"><h3>Top Campus Picks</h3><div class="arw" aria-hidden="true"><i>←</i><i>→</i></div></div>
+  <div class="hs">${pk.map(pickCard).join('')}</div>
+  <div class="sec"><h3>Filter by student labels</h3></div>
+  <div class="lc">${Object.values(LABEL).map(l=>`<button class="${S.filt.has(l)?'on':''}" data-filt="${l}"><span>${em[l]||'🏷️'}</span>${l}</button>`).join('')}</div>
+  <div class="sec"><h3>All restaurants · ranked for ${S.campus}</h3></div>
+  ${list.length?list.map(card).join(''):'<p class="sub">No restaurant has all these labels yet.</p>'}
+  <button class="btn ghost" data-go="partner" style="margin-top:8px">Restaurant partner view</button>`;
+}
+function rest() {
+  const r = R.find(x => x.id===S.rest), c = S.campus, lb = labels(r,c), n = r.cnt[c].n;
+  const bars = ATT.map(a => { const s = score(r,c,a); return `<div class="bar"><span>${LABEL[a]}</span><div class="tr"><i class="${s<.5?'lo':''}" style="width:${Math.round(s*100)}%"></i></div><b>${(1+4*s).toFixed(1)}</b></div>`; }).join('');
+  scr.innerHTML = `${sh(r.name, r.cui+' · ₹'+r.price+' for one · '+r.eta+' min','home')}
+  <div style="display:flex;gap:12px;align-items:center;margin:0 0 12px"><div class="thumb" style="background:${r.col}">${r.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div><h2 style="font-size:22px">${r.name}</h2><div class="sub" style="margin:2px 0 0">${r.cui} · ₹${r.price} for one · ${r.eta} min</div></div></div>
+  <div>${picks().includes(r.id)?`<span class="badge">Campus Pick · ${c}</span>`:''}${lb.map(l=>`<span class="pill lab" style="margin:4px 4px 0 0">${l}</span>`).join('')}</div>
+  <div class="box" style="margin-top:12px"><b>Student-rated · ${n} verified ${c} ratings</b>${n<MIN?`<p class="sub" style="margin:6px 0">Labels appear after ${MIN} ratings.</p>`:''}${bars}</div>
+  <div class="say" id="say"><b>Students say:</b> <span id="saytx">…</span><small id="sayn">AI-generated from verified student ratings only</small></div>
+  ${mismatch(r,c)?`<div class="flag"><b>Check:</b> students rate it high protein, but the declared protein is ${declared(r)} g per dish. Shown for review.</div>`:''}
+  <div class="h2">Menu</div>
+  ${r.dishes.map(d=>`<div class="dish"><div><b>${d[0]}</b><span class="sub">${d[3]?'Veg':'Non-veg'} · protein (declared) ${d[2]} g</span></div><b>₹${d[1]}</b></div>`).join('')}
+  <button class="btn" data-order="${r.id}" style="margin-top:12px">Order (demo) and rate it</button>`;
+  summarise(r);
+}
+function ask() {
+  scr.innerHTML = `${sh('Where should I order?','Campus Picks assistant','home')}
+  <div id="chat">${S.chat.length?'':`<div class="msg ai">Tell me what you want, e.g. budget, protein, oil, spice, time. I only use verified ${S.campus} student ratings and declared nutrition.</div>
+  <div class="chips">${['High protein under ₹200, not oily','Cheap and light dinner','Something open late, not too spicy'].map(q=>`<button class="pill" data-q="${q}">${q}</button>`).join('')}</div>`}</div>
+  <form class="ask" id="askf"><input id="q" placeholder="Ask in your own words" autocomplete="off" aria-label="Your question"><button class="btn" style="width:auto">Ask</button></form>`;
+  drawChat();
+}
+function drawChat() {
+  const box = $('chat'); if (!box || !S.chat.length) return;
+  box.innerHTML = S.chat.map(m => m.role==='user' ? `<div class="msg me">${esc(m.text)}</div>` :
+    `<div class="msg ai">${esc(m.text)}${(m.picks||[]).map(p=>{const r=R.find(x=>x.id===p.id);return r?`<button class="pick" data-rest="${r.id}"><b>${esc(r.name)}</b> · ${esc(p.dish||'')}<br><span class="sub">${esc(p.why||'')}</span></button>`:'';}).join('')}<div class="sub" style="margin:6px 0 0">${m.ai?'AI-generated from verified student ratings':'Rule-based answer (AI not available)'}</div></div>`).join('') + (S.busy?'<p class="typing">Reading verified ratings…</p>':'');
+  scr.scrollTop = scr.scrollHeight;
+}
+function orders() {
+  const r = R.find(x => x.id===S.order), can = !S.rated.has(S.order);
+  scr.innerHTML = `${sh('Rate to earn credit','Your orders','home')}
+  <div class="box"><b>${r.name}</b><div class="sub" style="margin:2px 0 8px">Delivered 20 min ago · verified order · rating open for 48 hours</div>
+  ${can?`<button class="btn" data-go="rate">Rate in 4 taps</button>`:`<p class="sub" style="margin:0">Rated, thank you. One rating per order.</p>`}</div>
+  <div class="box"><b>Simulate another delivered order</b><div class="chips">${R.map(x=>`<button class="pill ${x.id===S.order?'on':''}" data-neworder="${x.id}">${x.name}</button>`).join('')}</div></div>
+  <div class="box"><b>Your ratings</b>${S.hist.length?S.hist.map(h=>`<div class="dish"><span>${h.name}</span><span class="sub">${h.t}</span></div>`).join(''):'<p class="sub">None yet in this demo.</p>'}</div>`;
+}
+function rate() {
+  const r = R.find(x => x.id===S.order);
+  scr.innerHTML = `${sh('Rate in 4 taps','Verified order','orders')}
+  <h2 style="font-size:22px;margin:0 0 2px">How was ${r.name}?</h2><p class="sub">4 taps · your credit is the same whatever you choose</p>
+  ${ATT.map(a=>`<b>${a==='oil'?'Oil':a==='protein'?'Protein':a==='value'?'Value for money':'Taste / spice'}</b><div class="tapg">${TAPS[a].map((t,i)=>`<button class="${S.tap[a]===i?'on':''}" data-tap="${a}:${i}">${t}</button>`).join('')}</div>`).join('')}
+  <button class="btn" id="submit" ${ATT.every(a=>S.tap[a]!==undefined)?'':'disabled style="opacity:.5"'}>Submit rating</button>`;
+}
+function rewards() {
+  const pct = Math.round(S.done/3*100);
+  scr.innerHTML = `${sh('Student Rewards','Verified '+S.campus+' student','home')}
+  <div class="box"><span class="sub">This cycle</span><h2 style="font-size:40px;color:var(--ord)">${S.done} of 3</h2><b>ratings done</b><div class="prog"><i style="width:${pct}%"></i></div>
+  <p style="margin:0">${3-S.done} more rating${3-S.done===1?' unlocks':'s unlock'} <b style="color:var(--ord)">₹50 credit</b></p></div>
+  <div class="box"><span class="sub">Credits earned</span><h2 style="font-size:34px">₹${S.credits}</h2><p class="sub" style="margin:4px 0 0">Applied on your next order · from Student Rewards</p></div>
+  <div class="box"><b>How it stays honest</b><p class="sub" style="margin:6px 0 0">Only delivered orders or Dineout bills can be rated, once each. Rewarded ratings are disclosed. Credit never depends on the score.</p></div>`;
+}
+function partner() {
+  const r = R.find(x => x.id===S.partner), c = S.campus, lb = labels(r,c);
+  const avg = a => R.reduce((s,x)=>s+score(x,c,a),0)/R.length;
+  scr.innerHTML = `${sh('Partner view','Restaurant dashboard','home')}
+  <p class="sub" style="margin:0 0 6px">What a restaurant sees in its dashboard (via Swiggy Guru)</p>
+  <div class="chips">${R.map(x=>`<button class="pill ${x.id===S.partner?'on':''}" data-partner="${x.id}">${x.name}</button>`).join('')}</div>
+  <div class="box"><b>${r.name} · ${c} students</b><div class="sub" style="margin:2px 0 6px">You vs campus average (grey)</div>
+  ${ATT.map(a=>{const s=score(r,c,a),m=avg(a);return `<div class="bar"><span>${LABEL[a]}</span><div class="tr" style="position:relative"><i style="width:${Math.round(s*100)}%"></i><span style="position:absolute;top:-3px;left:${Math.round(m*100)}%;width:3px;height:18px;background:#4F5364"></span></div><b>${(1+4*s).toFixed(1)}</b></div>`;}).join('')}
+  <p class="sub" style="margin:8px 0 0">Labels earned: ${lb.length?lb.join(', '):'none yet'}</p>
+  ${mismatch(r,c)?`<div class="flag"><b>Check:</b> “High protein” from students vs ${declared(r)} g declared. Update declared nutrition or the dish.</div>`:''}</div>
+  <div class="box"><b>AI coach</b><p id="tip" class="sub" style="margin:6px 0 0">…</p></div>
+  <div class="box"><div class="tgl"><div><b>Sponsored spot on ${c}</b><div class="sub" style="margin:2px 0 0">${lb.length?'Shown first in lists, marked “Sponsored”':'Earn at least one student label to unlock'}</div></div>
+  <button class="sw ${S.sponsored.has(r.id)&&lb.length?'on':''}" id="sw" ${lb.length?'':'disabled'} aria-label="Sponsored spot"></button></div></div>`;
+  coach(r);
+}
+function draw() {
+  ({main, home, rest, ask, orders, rate, rewards, partner})[S.scr]();
+  tabs(); steps();
+  for (const b of document.querySelectorAll('.camp button')) b.classList.toggle('on', b.id==='c-'+S.campus);
+}
+
+/* ---------- guide steps ---------- */
+const STEPS = [['main','App home → Student mode','Flip the toggle to enter student view'],['home','Home & Campus Picks','Labels and ranking from verified ratings'],['ask','Ask the assistant','LLM picks where to order, with reasons'],['rest','Restaurant page','Scores, AI summary, declared protein'],['orders','Rate an order','4 taps after a verified order'],['rewards','Earn the reward','3 ratings = ₹50 Student Rewards credit'],['partner','Restaurant partner view','Coaching and sponsored spots']];
+function steps() {
+  $('steps').innerHTML = STEPS.map(([k,t,d],i)=>`<button class="step ${S.scr===k||(k==='orders'&&S.scr==='rate')?'on':''}" data-step="${k}"><span class="num">${i+1}</span><span><b>${t}</b><span>${d}</span></span></button>`).join('');
+}
+
+/* ---------- AI (asks Claude via the page's sample capability) ---------- */
+function dataFor(c) {
+  return R.map(r => ({id:r.id, name:r.name, cuisine:r.cui, price_for_one:r.price, eta_min:r.eta, open_late:r.late,
+    verified_ratings:r.cnt[c].n, labels:labels(r,c), scores_1to5:Object.fromEntries(ATT.map(a=>[a,+(1+4*score(r,c,a)).toFixed(1)])),
+    dishes:r.dishes.map(d=>({dish:d[0], price:d[1], declared_protein_g:d[2], veg:!!d[3]}))}));
+}
+function localAnswer(q) {
+  const t = q.toLowerCase(), max = +(t.match(/(?:under|below|<)\s*₹?\s*(\d+)/)||[])[1] || Infinity;
+  const want = {protein:/protein|gym|muscle/.test(t), oil:/oil|light|greasy|healthy/.test(t), cheap:/cheap|budget|value/.test(t), mild:/spicy|spice|masala|mild/.test(t), late:/late|night|midnight/.test(t), veg:/\bveg\b|vegetarian/.test(t)};
+  const out = [];
+  for (const r of R) {
+    if (want.late && !r.late) continue;
+    for (const d of r.dishes) {
+      if (d[1] > max || (want.veg && !d[3])) continue;
+      if (want.protein && d[2] < 15) continue;
+      if (want.oil && score(r,S.campus,'oil') < .55) continue;
+      if (want.mild && score(r,S.campus,'taste') < .55) continue;
+      let s = wscore(r,S.campus);
+      if (want.protein) s += d[2]/40 + score(r,S.campus,'protein');
+      if (want.oil) s += score(r,S.campus,'oil')*1.5;
+      if (want.cheap) s += score(r,S.campus,'value') + (300-d[1])/300;
+      if (want.mild) s += score(r,S.campus,'taste');
+      out.push({r, d, s});
+    }
+  }
+  out.sort((a,b)=>b.s-a.s);
+  const seen = new Set(), top = out.filter(o => !seen.has(o.r.id) && seen.add(o.r.id)).slice(0,3);
+  return {reply: top.length ? `Here are ${top.length} picks based on ${S.campus} ratings.` : 'Nothing matches all of that; try a higher budget.',
+    picks: top.map(o => ({id:o.r.id, dish:`${o.d[0]} · ₹${o.d[1]} · ${o.d[2]} g protein (declared)`, why:labels(o.r,S.campus).join(', ') || 'Few ratings yet'}))};
+}
+async function askAI(q) {
+  if (S.busy) return;
+  S.chat.push({role:'user', text:q}); S.busy = true; draw();
+  let ans = null, ai = false;
+  if (sample) {
+    const prompt = `You are the Campus Picks assistant inside a food delivery app, helping a college student at ${S.campus} choose where to order.
+Use ONLY the restaurant data below: verified student ratings (scores 1-5 for oil = lightness, protein, value, taste = not too spicy), earned labels and restaurant-declared protein. Never invent restaurants, dishes, prices or nutrition numbers. Do not make health claims.
+This campus's priorities from a student survey: ${JSON.stringify(CAMPUS[S.campus].w)} (higher = matters more).
+Student asks: ${JSON.stringify(q)}
+Data: ${JSON.stringify(dataFor(S.campus))}
+Return JSON only: {"reply": string under 35 words, "picks": [{"id": restaurant id, "dish": "dish name · ₹price · N g protein (declared)", "why": reason under 18 words citing student scores or labels}]} with 1 to 3 picks, best first. If nothing fits, return an empty picks array and say why.`;
+    try { ans = await sample.json(prompt, {modelTier:'quick', cache:false}); ai = true; } catch (e) { ans = null; }
+  }
+  if (!ans || typeof ans.reply !== 'string') { ans = localAnswer(q); ai = false; }
+  ans.picks = (Array.isArray(ans.picks)?ans.picks:[]).filter(p => p && R.some(r => r.id===p.id)).slice(0,3);
+  S.chat.push({role:'ai', text:ans.reply, picks:ans.picks, ai}); S.busy = false;
+  if (S.scr==='ask') draw();
+}
+async function summarise(r) {
+  const key = r.id+S.campus+r.cnt[S.campus].n, el = () => $('saytx');
+  const fallback = () => { const best = ATT.slice().sort((a,b)=>score(r,S.campus,b)-score(r,S.campus,a)); return `Rated best for ${LABEL[best[0]].toLowerCase()}; weakest on ${LABEL[best[3]].toLowerCase()}.`; };
+  if (S.sum[key]) { if (el()) el().textContent = S.sum[key]; return; }
+  if (!sample) { if (el()) { el().textContent = fallback(); $('sayn').textContent = 'Summary from scores (AI not available)'; } return; }
+  try {
+    const res = await sample(`Write ONE sentence (max 22 words) summarising what verified ${S.campus} students say about ${r.name}. Use only this data, no health claims, no invented facts. Scores 1-5: ${JSON.stringify(Object.fromEntries(ATT.map(a=>[LABEL[a],+(1+4*score(r,S.campus,a)).toFixed(1)])))}; comments: ${JSON.stringify(r.c)}. Reply with the sentence only.`, {modelTier:'quick'});
+    S.sum[key] = res.text.trim();
+  } catch (e) { S.sum[key] = fallback(); }
+  if (el() && S.rest===r.id) el().textContent = S.sum[key];
+}
+async function coach(r) {
+  const c = S.campus, key = r.id+c+r.cnt[c].n, el = () => $('tip');
+  const weak = ATT.slice().sort((a,b)=>score(r,c,a)-score(r,c,b))[0];
+  const fallback = `Your weakest score with ${c} students is ${LABEL[weak].toLowerCase()}. ${CAMPUS[c].note}. Improving it is the fastest way to earn a label.`;
+  if (S.tips[key]) { if (el()) el().textContent = S.tips[key]; return; }
+  if (!sample) { S.tips[key] = fallback; if (el()) el().textContent = fallback; return; }
+  try {
+    const res = await sample(`You coach a restaurant on a food delivery app. In 2 short sentences (max 45 words), give one concrete menu or cooking change that would most improve its verified student ratings at ${c}. Data: restaurant ${r.name}; its scores 1-5 ${JSON.stringify(Object.fromEntries(ATT.map(a=>[LABEL[a],+(1+4*score(r,c,a)).toFixed(1)])))}; campus survey priorities ${JSON.stringify(CAMPUS[c].w)}; dishes ${JSON.stringify(r.dishes.map(d=>d[0]))}; student comments ${JSON.stringify(r.c)}. No health claims, no invented numbers. Reply with the advice only.`, {modelTier:'quick'});
+    S.tips[key] = res.text.trim();
+  } catch (e) { S.tips[key] = fallback; }
+  if (el() && S.partner===r.id) el().textContent = S.tips[key];
+}
+
+/* ---------- events ---------- */
+let tt;
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), 2600); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (b.id==='c-SPJIMR' || b.id==='c-SPIT') { S.campus = b.id.slice(2); S.filt.clear(); draw(); return; }
+  if (d.mode) { if (d.mode==='on') { const sp = document.createElement('div'); sp.className = 'splash'; sp.innerHTML = `<div><b>Student mode on</b>Verified ${S.campus} student</div>`; $('phone').appendChild(sp); setTimeout(()=>sp.remove(), 1200); S.scr = 'home'; } else { S.scr = 'main'; toast('Student mode off'); } draw(); scr.scrollTop = 0; return; }
+  if (d.reg) { toast('Not part of this demo: turn on Student mode'); return; }
+  if (d.regrest) { toast('Turn on Student mode to see verified student ratings'); return; }
+  if (d.tab) { S.scr = d.tab; draw(); scr.scrollTop = 0; return; }
+  if (d.step) { if (d.step==='rest') { S.rest = picks()[0]; } S.scr = d.step; draw(); scr.scrollTop = 0; return; }
+  if (d.go) { S.scr = d.go; draw(); scr.scrollTop = 0; return; }
+  if (d.rest) { S.rest = d.rest; S.scr = 'rest'; draw(); scr.scrollTop = 0; return; }
+  if (d.filt) { S.filt.has(d.filt) ? S.filt.delete(d.filt) : S.filt.add(d.filt); draw(); return; }
+  if (d.q) { askAI(d.q); return; }
+  if (d.order) { S.order = d.order; S.tap = {}; S.rated.delete(d.order); S.scr = 'orders'; draw(); toast('Order delivered (demo). Rate it to earn credit.'); return; }
+  if (d.neworder) { S.order = d.neworder; S.tap = {}; S.rated.delete(d.neworder); draw(); return; }
+  if (d.tap) { const [a,i] = d.tap.split(':'); S.tap[a] = +i; draw(); return; }
+  if (d.partner) { S.partner = d.partner; draw(); return; }
+  if (b.id==='sw') { S.sponsored.has(S.partner) ? S.sponsored.delete(S.partner) : S.sponsored.add(S.partner); draw(); toast(S.sponsored.has(S.partner)?'Sponsored spot on: shown first, marked “Sponsored”.':'Sponsored spot off.'); return; }
+  if (b.id==='submit' && ATT.every(a=>S.tap[a]!==undefined)) {
+    const r = R.find(x => x.id===S.order), c = r.cnt[S.campus];
+    for (const a of ATT) c[a][2 - S.tap[a]]++;
+    c.n++; S.rated.add(r.id); S.hist.unshift({name:r.name, t:ATT.map(a=>TAPS[a][S.tap[a]]).join(' · ')}); S.tap = {};
+    S.done++;
+    if (S.done >= 3) { S.done = 0; S.credits += 50; S.scr = 'rewards'; draw(); toast('3 ratings done: ₹50 credit added to Student Rewards.'); }
+    else { S.scr = 'rewards'; draw(); toast(`Rating saved. ${r.name} now has ${c.n} ${S.campus} ratings.`); }
+  }
+});
+document.addEventListener('submit', e => { if (e.target.id==='askf') { e.preventDefault(); const q = $('q').value.trim(); if (q) askAI(q); } });
+
+draw();
+(async () => {
+  try { sample = await window.claude?.use?.('sample'); } catch (e) { sample = null; }
+  $('aist').textContent = sample ? 'AI assistant: live (answers come from Claude, using only the demo data shown).' : 'AI assistant: offline here, using the rule-based fallback.';
+  if (S.scr==='rest' || S.scr==='partner') draw();
+})();
+}
+</script>
+</body>
+</html>
